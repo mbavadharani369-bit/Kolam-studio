@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#100d25" />
+<title>Kolam Studio — Dot Kolam Designer</title>
+<style>
+  :root{--bg:#0d0b1d;--panel:#17132f;--panel2:#211a43;--line:#39305e;--purple:#8b4dff;--purple2:#6d35df;--text:#f4f0ff;--muted:#b9afd9;--soft:#d9d0f5;--danger:#ff7297;--radius:20px}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#211746 0,transparent 38%),radial-gradient(ellipse at 95% 45%,#1b1640 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+  button,input,select{font:inherit}
+  button{cursor:pointer}
+  .app{max-width:1500px;margin:auto;padding:20px 22px 34px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .logo{width:54px;height:54px;border-radius:17px;background:linear-gradient(140deg,#a35dff,#5626bd);display:grid;place-items:center;font-size:29px;box-shadow:0 8px 28px #7d3fea44}
+  h1{font-size:clamp(22px,3vw,31px);margin:0;letter-spacing:-.7px}.brand p{margin:4px 0 0;color:var(--muted);font-size:13px}
+  .header-note{border:1px solid var(--line);background:#211a43ad;color:#e7ddff;padding:11px 16px;border-radius:999px;font-size:13px}
+  .layout{display:grid;grid-template-columns:205px minmax(0,1fr) 310px;gap:18px;align-items:start}
+  .panel{background:linear-gradient(155deg,#1b1638f2,#15112d);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 16px 44px #05030d38}
+  .sidebar{padding:13px;min-height:calc(100vh - 120px);display:flex;flex-direction:column}
+  .nav{display:grid;gap:7px}
+  .nav button{border:0;background:transparent;color:#c9bee7;text-align:left;padding:13px 12px;border-radius:13px;display:flex;align-items:center;gap:11px;font-weight:600}
+  .nav button.active,.nav button:hover{color:#fff;background:linear-gradient(100deg,#7136dc,#5926b9)}
+  .nav .ico{font-size:19px;width:23px;text-align:center}
+  .side-art{margin:auto 0 8px;text-align:center;color:#a99ccf;padding:22px 5px 8px;font-size:12px;line-height:1.6}
+  .side-art .flower{font-size:45px;display:block;margin-bottom:8px;color:#a56cff}
+  .center{min-width:0}
+  .canvas-panel{padding:15px;position:relative}
+  .board-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 12px}
+  .board-head h2{font-size:16px;margin:0}.board-head span{color:var(--muted);font-size:12px}
+  .canvas-wrap{width:100%;height:min(67vh,690px);min-height:360px;border:1px solid #43366f;border-radius:15px;overflow:hidden;background:#0c0a1d;touch-action:none;position:relative}
+  canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+  .tip{margin-top:12px;padding:13px 15px;border:1px solid #3c3069;background:#251b4b;border-radius:14px;color:#e6dcff;font-size:13px;line-height:1.45}
+  .right{display:grid;gap:14px}
+  .control-panel{padding:17px}
+  .section-title{font-size:16px;font-weight:750;margin:0 0 15px;display:flex;align-items:center;gap:9px}
+  .section-title .ico{font-size:19px;color:#b77dff}
+  .field{margin:0 0 16px}.field:last-child{margin-bottom:0}
+  .field-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  label{font-size:13px;font-weight:650;color:#e7dfff}.value{font-size:12px;color:#c7b5f5;font-variant-numeric:tabular-nums}
+  .stepper{display:grid;grid-template-columns:42px 1fr 42px;gap:8px}
+  .stepper button,.icon-btn{border:1px solid #4b3c7d;background:#251d4c;color:#fff;border-radius:11px;min-height:39px;font-size:20px}
+  .stepper output{display:grid;place-items:center;background:#100e25;border:1px solid #403465;border-radius:11px;font-size:16px;font-weight:750}
+  input[type=range]{width:100%;accent-color:#a35dff;height:7px;cursor:pointer}
+  input[type=color]{width:40px;height:34px;padding:2px;border:1px solid #53447f;background:#211a43;border-radius:9px}
+  .dot-styles{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .dot-style{border:1px solid #45386e;background:#100e25;border-radius:11px;min-height:45px;color:#e8ddff;font-size:18px}
+  .dot-style.active{border:2px solid #a05aff;background:#30205c;box-shadow:0 0 0 2px #8c4aff22}
+  .btn{border:1px solid #4b3b78;border-radius:12px;padding:11px 13px;color:#eee7ff;background:#211a42;font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.15s}
+  .btn:hover{filter:brightness(1.17);transform:translateY(-1px)}.btn.primary{background:linear-gradient(110deg,#954cff,#682ce0);border-color:transparent;color:white}.btn.danger{color:#ffb2c6}.btn.full{width:100%}
+  .tool-row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tool-row .btn{padding:10px 7px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .switch-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0;font-size:13px;color:#ddd3f3}
+  .switch{appearance:none;width:39px;height:22px;background:#51456f;border-radius:20px;position:relative;cursor:pointer;outline:none;flex:none}
+  .switch:before{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:.18s}
+  .switch:checked{background:#8d4cff}.switch:checked:before{left:20px}
+  .preset-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .preset{border:1px solid #4a3a78;background:#100e25;border-radius:11px;padding:9px 4px;color:#e9dfff;font-size:11px;display:grid;gap:5px;justify-items:center}.preset span{font-size:22px}
+  .saved-list{display:grid;gap:7px;margin-top:10px;max-height:145px;overflow:auto}
+  .saved-item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#110e27;border:1px solid #382d5c;border-radius:10px;padding:8px 9px;font-size:12px}
+  .saved-item button{border:0;color:#e7dfff;background:transparent;padding:4px}
+  .muted{color:var(--muted);font-size:12px;line-height:1.5}
+  .status{min-height:18px;color:#cbb8ff;font-size:12px;margin-top:8px}
+  .mobile-nav{display:none}
+  @media(max-width:1100px){.layout{grid-template-columns:175px minmax(0,1fr)}.right{grid-column:2;grid-template-columns:repeat(2,minmax(0,1fr))}.right .control-panel:first-child{grid-row:span 1}.sidebar{grid-row:1 / span 2}.canvas-wrap{height:58vh}}
+  @media(max-width:700px){.app{padding:13px 12px 25px}header{margin-bottom:13px}.header-note{display:none}.logo{width:45px;height:45px;border-radius:14px}.brand p{font-size:11px}.layout{display:flex;flex-direction:column}.sidebar{display:none}.center,.right{width:100%}.canvas-panel{padding:11px}.canvas-wrap{height:53vh;min-height:310px;max-height:530px}.right{display:grid;grid-template-columns:1fr 1fr;gap:10px}.control-panel{padding:13px}.control-panel:first-child{grid-column:1 / -1}.control-panel.saved-panel{grid-column:1 / -1}.section-title{font-size:14px;margin-bottom:12px}.field{margin-bottom:13px}.mobile-nav{display:flex;gap:7px;overflow:auto;padding:5px 1px 13px}.mobile-nav button{white-space:nowrap;border:1px solid var(--line);background:#1b1638;color:#d9d0ef;padding:8px 12px;border-radius:999px;font-size:12px}.mobile-nav button.active{background:#7136dc;color:#fff}.tool-row{grid-template-columns:1fr}.tool-row .btn{font-size:11px}.preset-grid{grid-template-columns:1fr 1fr 1fr}.tip{font-size:12px}.board-head span{font-size:10px}}
+  @media(max-width:380px){.right{grid-template-columns:1fr}.control-panel:first-child,.control-panel.saved-panel{grid-column:auto}.canvas-wrap{height:48vh}.tool-row{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo">✿</div><div><h1>Kolam <span style="color:#ac77ff">Studio</span></h1><p>Create · Customize · Draw · Save</p></div></div>
+    <div class="header-note">♡ Traditional art, your own design</div>
+  </header>
+  <nav class="mobile-nav" aria-label="Quick navigation"><button class="active" type="button" data-jump="board">✿ Canvas</button><button type="button" data-jump="dots">⠿ Dot settings</button><button type="button" data-jump="tools">✎ Tools</button><button type="button" data-jump="presets">✧ Patterns</button></nav>
+  <main class="layout">
+    <aside class="sidebar panel">
+      <nav class="nav"><button class="active" type="button" data-jump="board"><span class="ico">⌂</span>Canvas</button><button type="button" data-jump="dots"><span class="ico">⠿</span>Dot settings</button><button type="button" data-jump="presets"><span class="ico">✿</span>Kolam patterns</button><button type="button" data-jump="tools"><span class="ico">✎</span>Drawing tools</button><button type="button" data-jump="saved"><span class="ico">♡</span>My designs</button></nav>
+      <div class="side-art"><span class="flower">❀</span>Keep our traditions alive<br/>one dot at a time 💜</div>
+    </aside>
+    <section class="center" id="board">
+      <div class="canvas-panel panel">
+        <div class="board-head"><h2>✧ Your Kolam Canvas</h2><span id="boardSize">7 × 7 dots</span></div>
+        <div class="canvas-wrap"><canvas id="kolamCanvas" aria-label="Kolam drawing canvas"></canvas></div>
+        <div class="tip">💡 <strong>How to use:</strong> Change the dot rows and columns, choose a pattern or draw with your finger/mouse. Your design stays on this device.</div>
+      </div>
+    </section>
+    <aside class="right">
+      <section class="control-panel panel" id="dots">
+        <h3 class="section-title"><span class="ico">⠿</span> Dot settings</h3>
+        <div class="field">
+          <div class="field-top"><label for="rows">Rows of dots</label><span class="value" id="rowsVal">7</span></div>
+          <div class="stepper"><button type="button" id="rowMinus" aria-label="Decrease rows">−</button><output id="rowsOut">7</output><button type="button" id="rowPlus" aria-label="Increase rows">+</button></div>
+          <input id="rows" type="range" min="3" max="17" value="7" aria-label="Rows of dots" />
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="cols">Columns of dots</label><span class="value" id="colsVal">7</span></div>
+          <div class="stepper"><button type="button" id="colMinus" aria-label="Decrease columns">−</button><output id="colsOut">7</output><button type="button" id="colPlus" aria-label="Increase columns">+</button></div>
+          <input id="cols" type="range" min="3" max="17" value="7" aria-label="Columns of dots" />
+        </div>
+        <div class="field"><div class="field-top"><label for="spacing">Dot spacing</label><span class="value" id="spacingVal">48 px</span></div><input id="spacing" type="range" min="24" max="76" value="48" /></div>
+        <div class="field"><div class="field-top"><label for="dotSize">Dot size</label><span class="value" id="dotSizeVal">3 px</span></div><input id="dotSize" type="range" min="1" max="8" value="3" /></div>
+        <div class="field"><div class="field-top"><label>Dot style</label></div><div class="dot-styles"><button class="dot-style active" data-style="circle" type="button" aria-label="Solid circle">●</button><button class="dot-style" data-style="ring" type="button" aria-label="Hollow circle">○</button><button class="dot-style" data-style="square" type="button" aria-label="Square">▪</button><button class="dot-style" data-style="diamond" type="button" aria-label="Diamond">◆</button></div></div>
+        <div class="switch-row"><span>Show dot grid</span><input class="switch" id="showDots" type="checkbox" checked /></div>
+        <button class="btn primary full" id="updateDots" type="button" style="margin-top:14px">↻ Update dots</button>
+      </section>
+      <section class="control-panel panel" id="tools">
+        <h3 class="section-title"><span class="ico">✎</span> Drawing tools</h3>
+        <div class="tool-row"><button class="btn primary" id="drawMode" type="button">〰 Draw</button><button class="btn" id="eraseMode" type="button">◇ Erase</button><button class="btn danger" id="clearBtn" type="button">⌫ Clear</button></div>
+        <div class="field" style="margin-top:14px"><div class="field-top"><label for="brush">Line thickness</label><span class="value" id="brushVal">4 px</span></div><input id="brush" type="range" min="1" max="14" value="4" /></div>
+        <div class="field"><div class="field-top"><label for="ink">Kolam colour</label><input id="ink" type="color" value="#f7efff" /></div></div>
+        <div class="switch-row"><span>Mirror drawing</span><input class="switch" id="mirror" type="checkbox" /></div>
+        <div class="two-col" style="margin-top:14px"><button class="btn" id="undoBtn" type="button">↶ Undo</button><button class="btn" id="redoBtn" type="button">↷ Redo</button></div>
+      </section>
+      <section class="control-panel panel" id="presets">
+        <h3 class="section-title"><span class="ico">✿</span> Starter patterns</h3>
+        <div class="preset-grid"><button class="preset" data-preset="lotus" type="button"><span>✿</span>Lotus</button><button class="preset" data-preset="loops" type="button"><span>❋</span>Loops</button><button class="preset" data-preset="star" type="button"><span>✧</span>Star</button></div>
+        <p class="muted">Choose a starter design, then draw over it or customize it.</p>
+      </section>
+      <section class="control-panel panel saved-panel" id="saved">
+        <h3 class="section-title"><span class="ico">♡</span> My designs</h3>
+        <div class="two-col"><button class="btn primary" id="saveBtn" type="button">＋ Save design</button><button class="btn" id="pngBtn" type="button">⇩ Download PNG</button></div>
+        <div class="saved-list" id="savedList"><p class="muted">No saved kolams yet. Save a design to see it here.</p></div>
+        <div class="status" id="status" aria-live="polite"></div>
+      </section>
+    </aside>
+  </main>
+</div>
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('kolamCanvas');
+  const ctx = canvas.getContext('2d');
+  const $ = (id) => document.getElementById(id);
+  const state = {
+    rows: 7, cols: 7, spacing: 48, dotSize: 3, dotStyle: 'circle', showDots: true,
+    brush: 4, color: '#f7efff', mirror: false, mode: 'draw', strokes: [], redo: [], current: null,
+    cssWidth: 0, cssHeight: 0, dpr: 1
+  };
+  const STORAGE_KEY = 'kolamStudioDesigns_v1';
+  let savedDesigns = loadSaved();
+
+  function loadSaved(){ try { const x = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); return Array.isArray(x) ? x : []; } catch { return []; } }
+  function setStatus(message){ $('status').textContent = message; }
+  function fitCanvas(){
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    state.cssWidth = rect.width; state.cssHeight = rect.height; state.dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+    canvas.width = Math.round(rect.width * state.dpr); canvas.height = Math.round(rect.height * state.dpr);
+    ctx.setTransform(state.dpr,0,0,state.dpr,0,0); redraw();
+  }
+  function gridMetrics(){
+    const pad = Math.max(26, Math.min(58, state.spacing));
+    const gapX = Math.min(state.spacing, (state.cssWidth - 2*pad) / Math.max(1,state.cols-1));
+    const gapY = Math.min(state.spacing, (state.cssHeight - 2*pad) / Math.max(1,state.rows-1));
+    const totalW = gapX * (state.cols-1), totalH = gapY * (state.rows-1);
+    return {x0:(state.cssWidth-totalW)/2, y0:(state.cssHeight-totalH)/2, gapX, gapY};
+  }
+  function drawDots(){
+    if (!state.showDots) return;
+    const g=gridMetrics(); ctx.save(); ctx.fillStyle='#dcd2fa'; ctx.strokeStyle='#dcd2fa';
+    for(let r=0;r<state.rows;r++) for(let c=0;c<state.cols;c++){
+      const x=g.x0+c*g.gapX, y=g.y0+r*g.gapY; const s=state.dotSize;
+      if(state.dotStyle==='ring'){ctx.lineWidth=Math.max(1,s*.65);ctx.beginPath();ctx.arc(x,y,s*1.3,0,Math.PI*2);ctx.stroke();}
+      else if(state.dotStyle==='square'){ctx.fillRect(x-s,y-s,s*2,s*2);}
+      else if(state.dotStyle==='diamond'){ctx.beginPath();ctx.moveTo(x,y-s*1.5);ctx.lineTo(x+s*1.5,y);ctx.lineTo(x,y+s*1.5);ctx.lineTo(x-s*1.5,y);ctx.closePath();ctx.fill();}
+      else {ctx.beginPath();ctx.arc(x,y,s,0,Math.PI*2);ctx.fill();}
+    }
+    ctx.restore();
+  }
+  function drawOneStroke(stroke){
+    if(!stroke || !stroke.points || stroke.points.length===0) return;
+    const points=stroke.points.map(p=>({x:p.x*state.cssWidth,y:p.y*state.cssHeight}));
+    const width=stroke.width || state.brush; ctx.save();
+    ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=width;
+    ctx.globalCompositeOperation=stroke.mode==='erase'?'destination-out':'source-over';
+    ctx.strokeStyle=stroke.color || state.color;
+    const paint=(arr)=>{
+      if(!arr.length)return;
+      ctx.beginPath();ctx.moveTo(arr[0].x,arr[0].y);
+      if(arr.length===1){ctx.lineTo(arr[0].x+.1,arr[0].y+.1);ctx.stroke();return;}
+      for(let i=1;i<arr.length-1;i++){const mx=(arr[i].x+arr[i+1].x)/2,my=(arr[i].y+arr[i+1].y)/2;ctx.quadraticCurveTo(arr[i].x,arr[i].y,mx,my);}
+      const last=arr[arr.length-1];ctx.lineTo(last.x,last.y);ctx.stroke();
+    };
+    paint(points);
+    if(stroke.mirror){const mirrored=points.map(p=>({x:state.cssWidth-p.x,y:p.y}));paint(mirrored);}
+    ctx.restore();
+  }
+  function redraw(){
+    if(!state.cssWidth || !state.cssHeight)return;
+    ctx.save();ctx.clearRect(0,0,state.cssWidth,state.cssHeight);ctx.fillStyle='#0c0a1d';ctx.fillRect(0,0,state.cssWidth,state.cssHeight);ctx.restore();
+    state.strokes.forEach(drawOneStroke); if(state.current) drawOneStroke(state.current); drawDots();
+    $('boardSize').textContent=`${state.rows} × ${state.cols} dots`;
+  }
+  function updateNumberControls(){
+    $('rows').value=state.rows;$('cols').value=state.cols;
+    $('rowsOut').textContent=state.rows;$('rowsVal').textContent=state.rows;
+    $('colsOut').textContent=state.cols;$('colsVal').textContent=state.cols;
+    $('spacing').value=state.spacing;$('spacingVal').textContent=state.spacing+' px';
+    $('dotSize').value=state.dotSize;$('dotSizeVal').textContent=state.dotSize+' px';
+  }
+  function updateBrushLabel(){$('brushVal').textContent=state.brush+' px';}
+  function setMode(mode){state.mode=mode;$('drawMode').classList.toggle('primary',mode==='draw');$('eraseMode').classList.toggle('primary',mode==='erase');canvas.style.cursor=mode==='erase'?'cell':'crosshair';}
+  function getPos(e){const r=canvas.getBoundingClientRect();return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};}
+  function pointerDown(e){if(e.button!==undefined && e.button!==0)return;e.preventDefault();canvas.setPointerCapture?.(e.pointerId);state.current={points:[getPos(e)],color:state.color,width:state.brush,mode:state.mode,mirror:state.mirror};redraw();}
+  function pointerMove(e){if(!state.current)return;e.preventDefault();const p=getPos(e);const last=state.current.points[state.current.points.length-1];const dx=(p.x-last.x)*state.cssWidth,dy=(p.y-last.y)*state.cssHeight;if(dx*dx+dy*dy>3){state.current.points.push(p);redraw();}}
+  function pointerUp(){if(!state.current)return;state.strokes.push(state.current);state.current=null;state.redo=[];redraw();}
+  canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',pointerUp);canvas.addEventListener('lostpointercapture',pointerUp);
+
+  function setPreset(type){
+    const out=[];const cx=.5,cy=.5;
+    const add=(fn,n=180)=>{const pts=[];for(let i=0;i<=n;i++){const t=i/n*Math.PI*2;const p=fn(t);pts.push({x:p.x,y:p.y});}out.push({points:pts,color:state.color,width:Math.max(2,state.brush),mode:'draw',mirror:false});};
+    if(type==='lotus'){
+      for(let k=0;k<8;k++){const a=k*Math.PI/4;add(t=>{const lx=.19*Math.cos(t),ly=.09*Math.sin(t);return{x:cx+.18*Math.cos(a)+lx*Math.cos(a)-ly*Math.sin(a),y:cy+.18*Math.sin(a)+lx*Math.sin(a)+ly*Math.cos(a)};});}
+      add(t=>({x:cx+.105*Math.cos(t),y:cy+.105*Math.sin(t)}),120);
+    }else if(type==='loops'){
+      add(t=>{const r=.27+.085*Math.cos(8*t);return{x:cx+r*Math.cos(t),y:cy+r*Math.sin(t)};},360);
+      add(t=>({x:cx+.085*Math.cos(t),y:cy+.085*Math.sin(t)}),100);
+    }else{
+      add(t=>{const r=.28+.045*Math.cos(8*t);return{x:cx+r*Math.cos(t),y:cy+r*Math.sin(t)};},360);
+      add(t=>{const r=.16+.025*Math.cos(8*t);return{x:cx+r*Math.cos(t),y:cy+r*Math.sin(t)};},240);
+    }
+    state.strokes=out;state.redo=[];redraw();setStatus(`${type[0].toUpperCase()+type.slice(1)} pattern added. You can edit it now.`);
+  }
+  function saveDesign(){
+    if(!state.strokes.length){setStatus('Draw a kolam or choose a starter pattern before saving.');return;}
+    const name=window.prompt('Name your kolam:','My Kolam');if(!name)return;
+    savedDesigns.unshift({id:Date.now(),name:name.trim().slice(0,40)||'My Kolam',strokes:JSON.parse(JSON.stringify(state.strokes)),rows:state.rows,cols:state.cols,spacing:state.spacing,dotSize:state.dotSize,dotStyle:state.dotStyle,showDots:state.showDots,color:state.color,created:new Date().toLocaleDateString()});
+    savedDesigns=savedDesigns.slice(0,30);persistSaved();renderSaved();setStatus('Design saved on this device ✓');
+  }
+  function persistSaved(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(savedDesigns));}catch{setStatus('Could not save: device storage may be full.');}}
+  function renderSaved(){
+    const list=$('savedList');list.innerHTML='';
+    if(!savedDesigns.length){const p=document.createElement('p');p.className='muted';p.textContent='No saved kolams yet. Save a design to see it here.';list.append(p);return;}
+    savedDesigns.forEach(item=>{const row=document.createElement('div');row.className='saved-item';const title=document.createElement('span');title.textContent=`${item.name} · ${item.created||''}`;const actions=document.createElement('span');const load=document.createElement('button');load.type='button';load.textContent='Open';load.setAttribute('aria-label','Open '+item.name);load.addEventListener('click',()=>loadDesign(item.id));const del=document.createElement('button');del.type='button';del.textContent='×';del.className='danger';del.setAttribute('aria-label','Delete '+item.name);del.addEventListener('click',()=>deleteDesign(item.id));actions.append(load,del);row.append(title,actions);list.append(row);});
+  }
+  function loadDesign(id){const item=savedDesigns.find(x=>x.id===id);if(!item)return;state.strokes=JSON.parse(JSON.stringify(item.strokes||[]));state.redo=[];state.rows=item.rows||7;state.cols=item.cols||7;state.spacing=item.spacing||48;state.dotSize=item.dotSize||3;state.dotStyle=item.dotStyle||'circle';state.showDots=item.showDots!==false;state.color=item.color||'#f7efff';$('ink').value=state.color;$('showDots').checked=state.showDots;document.querySelectorAll('.dot-style').forEach(b=>b.classList.toggle('active',b.dataset.style===state.dotStyle));updateNumberControls();redraw();setStatus(`Opened “${item.name}”.`);}
+  function deleteDesign(id){savedDesigns=savedDesigns.filter(x=>x.id!==id);persistSaved();renderSaved();setStatus('Saved design deleted.');}
+  function downloadPNG(){
+    const w=state.cssWidth,h=state.cssHeight;if(!w||!h)return;
+    const exportCanvas=document.createElement('canvas');const scale=2;exportCanvas.width=Math.round(w*scale);exportCanvas.height=Math.round(h*scale);const ex=exportCanvas.getContext('2d');ex.scale(scale,scale);ex.fillStyle='#0c0a1d';ex.fillRect(0,0,w,h);
+    const oldCtx=ctx; // Render a clean export from the same stored stroke data.
+    const drawExportStroke=(stroke)=>{
+      if(!stroke.points?.length)return;const pts=stroke.points.map(p=>({x:p.x*w,y:p.y*h}));ex.save();ex.lineCap='round';ex.lineJoin='round';ex.lineWidth=stroke.width||4;ex.globalCompositeOperation=stroke.mode==='erase'?'destination-out':'source-over';ex.strokeStyle=stroke.color||'#f7efff';
+      const paint=a=>{ex.beginPath();ex.moveTo(a[0].x,a[0].y);if(a.length===1){ex.lineTo(a[0].x+.1,a[0].y+.1);}else{for(let i=1;i<a.length-1;i++){const mx=(a[i].x+a[i+1].x)/2,my=(a[i].y+a[i+1].y)/2;ex.quadraticCurveTo(a[i].x,a[i].y,mx,my);}const z=a[a.length-1];ex.lineTo(z.x,z.y);}ex.stroke();};
+      paint(pts);if(stroke.mirror)paint(pts.map(p=>({x:w-p.x,y:p.y})));ex.restore();
+    };
+    state.strokes.forEach(drawExportStroke);
+    if(state.showDots){const g=gridMetrics();ex.save();ex.fillStyle='#dcd2fa';ex.strokeStyle='#dcd2fa';for(let r=0;r<state.rows;r++)for(let c=0;c<state.cols;c++){const x=g.x0+c*g.gapX,y=g.y0+r*g.gapY,s=state.dotSize;if(state.dotStyle==='ring'){ex.lineWidth=Math.max(1,s*.65);ex.beginPath();ex.arc(x,y,s*1.3,0,Math.PI*2);ex.stroke();}else if(state.dotStyle==='square'){ex.fillRect(x-s,y-s,s*2,s*2);}else if(state.dotStyle==='diamond'){ex.beginPath();ex.moveTo(x,y-s*1.5);ex.lineTo(x+s*1.5,y);ex.lineTo(x,y+s*1.5);ex.lineTo(x-s*1.5,y);ex.closePath();ex.fill();}else{ex.beginPath();ex.arc(x,y,s,0,Math.PI*2);ex.fill();}}ex.restore();}
+    const a=document.createElement('a');a.download='my-kolam.png';a.href=exportCanvas.toDataURL('image/png');a.click();setStatus('PNG downloaded ✓');
+  }
+  $('rows').addEventListener('input',e=>{state.rows=+e.target.value;updateNumberControls();redraw();});$('cols').addEventListener('input',e=>{state.cols=+e.target.value;updateNumberControls();redraw();});
+  $('rowMinus').addEventListener('click',()=>changeCount('rows',-1));$('rowPlus').addEventListener('click',()=>changeCount('rows',1));$('colMinus').addEventListener('click',()=>changeCount('cols',-1));$('colPlus').addEventListener('click',()=>changeCount('cols',1));
+  function changeCount(key,d){state[key]=Math.max(3,Math.min(17,state[key]+d));updateNumberControls();redraw();}
+  $('spacing').addEventListener('input',e=>{state.spacing=+e.target.value;updateNumberControls();redraw();});$('dotSize').addEventListener('input',e=>{state.dotSize=+e.target.value;updateNumberControls();redraw();});
+  document.querySelectorAll('.dot-style').forEach(b=>b.addEventListener('click',()=>{state.dotStyle=b.dataset.style;document.querySelectorAll('.dot-style').forEach(x=>x.classList.toggle('active',x===b));redraw();}));
+  $('showDots').addEventListener('change',e=>{state.showDots=e.target.checked;redraw();});$('updateDots').addEventListener('click',()=>{redraw();setStatus('Dot grid updated.');});
+  $('brush').addEventListener('input',e=>{state.brush=+e.target.value;updateBrushLabel();});$('ink').addEventListener('input',e=>state.color=e.target.value);$('mirror').addEventListener('change',e=>state.mirror=e.target.checked);
+  $('drawMode').addEventListener('click',()=>setMode('draw'));$('eraseMode').addEventListener('click',()=>setMode('erase'));
+  $('clearBtn').addEventListener('click',()=>{if(!state.strokes.length)return; if(window.confirm('Clear all the lines on this canvas?')){state.strokes=[];state.redo=[];redraw();setStatus('Canvas cleared.');}});
+  $('undoBtn').addEventListener('click',()=>{if(state.strokes.length){state.redo.push(state.strokes.pop());redraw();setStatus('Last action undone.');}});$('redoBtn').addEventListener('click',()=>{if(state.redo.length){state.strokes.push(state.redo.pop());redraw();setStatus('Action restored.');}});
+  document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>setPreset(b.dataset.preset)));
+  $('saveBtn').addEventListener('click',saveDesign);$('pngBtn').addEventListener('click',downloadPNG);
+  document.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>{const target=$(b.dataset.jump);target?.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('[data-jump]').forEach(x=>x.classList.toggle('active',x===b));}));
+  window.addEventListener('resize',fitCanvas);if('ResizeObserver'in window){new ResizeObserver(fitCanvas).observe(canvas.parentElement);}else{window.addEventListener('orientationchange',fitCanvas);}
+  updateNumberControls();updateBrushLabel();renderSaved();setMode('draw');requestAnimationFrame(fitCanvas);
+})();
+</script>
+</body>
+</html>
